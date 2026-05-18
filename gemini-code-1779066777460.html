@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceyvista Recipe Vault</title>
+    <style>
+        :root {
+            --primary: #8C6239; /* Rich Cinnamon Brown */
+            --primary-light: #F4EBE1; /* Warm Cream */
+            --dark: #2C1E11; /* Deep Espresso */
+            --white: #FFFFFF;
+            --gray: #757575;
+            --accent: #D4AF37; /* Metallic Gold */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #F9F6F0;
+            color: var(--dark);
+            padding: 20px 10px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(44, 30, 17, 0.1);
+            overflow: hidden;
+            border: 1px solid var(--primary-light);
+        }
+
+        /* Header Styling */
+        .header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        /* Search Section */
+        .search-box {
+            padding: 15px 20px;
+            background-color: var(--primary-light);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(140, 98, 57, 0.3);
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 5px rgba(140, 98, 57, 0.2);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            padding: 15px 20px 10px 20px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background: var(--white);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Recipes List Section */
+        .recipe-list {
+            padding: 10px 20px 25px 20px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .recipe-card {
+            background: var(--white);
+            border-bottom: 1px solid #EEE;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .recipe-card:hover {
+            background: #FDFBF7;
+        }
+
+        .recipe-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recipe-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .click-hint {
+            font-size: 11px;
+            color: var(--primary);
+            font-style: italic;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Modal / Detail View Pop-up */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(44, 30, 17, 0.6);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            max-width: 460px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: var(--dark);
+            margin-bottom: 10px;
+            font-weight: 700;
+            padding-right: 20px;
+        }
+
+        .modal-grade-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .modal-section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--primary-light);
+            padding-bottom: 4px;
+        }
+
+        .modal-list {
+            margin-bottom: 20px;
+            padding-left: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal-list li {
+            margin-bottom: 6px;
+        }
+
+        /* Footer Info */
+        .app-footer {
+            background: #F4EBE1;
+            text-align: center;
+            padding: 15px;
+            font-size: 11px;
+            color: var(--dark);
+            border-top: 1px solid rgba(140, 98, 57, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header">
+        <h1>CEYVISTA</h1>
+        <p>100 Years of Heritage • Authentic Ceylon Cinnamon</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Search recipes or ingredients..." onkeyup="filterRecipes()">
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-section">
+        <span class="filter-label">Select Cinnamon Grade:</span>
+        <div class="filter-grid">
+            <button class="filter-btn active" onclick="setGrade('all', this)">✨ Show All Grades</button>
+            <button class="filter-btn" onclick="setGrade('Alba', this)">🔍 Alba (Ultra-Premium)</button>
+            <button class="filter-btn" onclick="setGrade('C5 Special', this)">💎 C5 Special (Luxury)</button>
+            <button class="filter-btn" onclick="setGrade('C5', this)">🍂 C5 (Premium Smooth)</button>
+            <button class="filter-btn" onclick="setGrade('C4', this)">🪵 C4 (Bold & Sweet)</button>
+            <button class="filter-btn" onclick="setGrade('Quillings', this)">🍁 Quillings (Crushed)</button>
+            <button class="filter-btn" onclick="setGrade('Ground', this)">🌿 Ground Cinnamon</button>
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--primary-light); margin: 0 20px;">
+
+    <!-- Recipes List -->
+    <div class="recipe-list" id="recipeList">
+        <!-- Javascript handles generation dynamically -->
+    </div>
+
+    <!-- Localized Footer -->
+    <div class="app-footer">
+        100% Pure True Cinnamon Sourced Directly From Our Estate.<br>
+        <strong>Serving Edmonton, Sherwood Park, & Leduc</strong>
+    </div>
+</div>
+
+<!-- Recipe Details Modal Pop-Up -->
+<div class="modal" id="recipeModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeModal(null)">&times;</span>
+        <div id="modalTitle" class="modal-title">Recipe Title</div>
+        <div id="modalGrade" class="modal-grade-badge">Grade</div>
+        
+        <div class="modal-section-title">Ingredients Needed</div>
+        <ul id="modalIngredients" class="modal-list"></ul>
+        
+        <div class="modal-section-title">Preparation Instructions</div>
+        <ol id="modalInstructions" class="modal-list"></ol>
+    </div>
+</div>
+
+<script>
+    // Completely comprehensive database containing recipe structure data
+    const recipes = [
+        // ALBA GRADE
+        { id: 1, title: "The Royal Alba Espresso Infusion", grade: "Alba", ingredients: ["1 Fresh Ceyvista Alba Cinnamon Quill", "1 Shot Premium Espresso", "Hot Steamed Milk (Optional)"], instructions: ["Place one delicate Alba quill directly into a heat-safe glass cup.", "Pull a fresh espresso shot directly over the quill.", "Let infuse for 1 minute to allow the ultra-thin layers to release floral oils. Enjoy black or add steamed milk."] },
+        { id: 2, title: "Clear Amber Apple Consommé", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "4 Cups Clarified Apple Juice/Broth", "1 Star Anise"], instructions: ["Bring clarified apple juice to a very gentle simmer.", "Add one Alba quill and star anise.", "Simmer for 15 minutes. The thin layers will flavor the liquid without leaving debris, ensuring a perfectly clear, gourmet consommé."] },
+        { id: 3, title: "Premium White Tea Poached Pears", grade: "Alba", ingredients: ["2 Ceyvista Alba Cinnamon Quills", "2 Bosc Pears (Peeled)", "3 Cups Brewed White Tea", "3 tbsp Honey"], instructions: ["In a medium pot, combine white tea, honey, and Alba quills.", "Place peeled pears into the liquid and simmer gently on low-medium heat for 20 minutes.", "Remove pears and reduce the liquid into a glaze to drizzle over top."] },
+        { id: 4, title: "Ceyvista Signature Morning Elixir", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "1 Cup Boiling Water", "1/2 Fresh Lemon Juice", "1 tsp Raw Honey"], instructions: ["Place the Alba quill in a mug and pour boiling water over it.", "Cover and let steep for 7-10 minutes to safely extract health-promoting compounds.", "Stir in fresh lemon juice and raw honey for a pristine wellness boost."] },
+        { id: 5, title: "Golden Alba Champagne Cocktail", grade: "Alba", ingredients: ["1 Thin Ceyvista Alba Cinnamon Quill", "Glass of Chilled Champagne or Prosecco", "1 Sugar Cube"], instructions: ["Place a sugar cube at the bottom of a classic champagne flute.", "Pour chilled champagne slowly over the cube.", "Drop an elegant Alba quill into the glass to act as a luxurious, aromatic stirring wand."] },
+        { id: 6, title: "Gourmet Vanilla-Alba Simple Syrup", grade: "Alba", ingredients: ["3 Ceyvista Alba Cinnamon Quills", "1 Cup Cane Sugar", "1 Cup Water", "1 tsp Vanilla Bean Paste"], instructions: ["Combine water and sugar in a small saucepan over medium heat until sugar completely dissolves.", "Add Alba quills and remove from heat.", "Cover and steep for 30 minutes, then stir in vanilla. Strain into a pristine glass bottle for high-end mixology."] },
+        { id: 7, title: "Delicate Saffron & Alba Rice Pilaf", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "1 Cup Basmati Rice", "Pinch of Saffron Threads", "2 Cups Vegetable Broth"], instructions: ["Rinse basmati rice thoroughly.", "Bring vegetable broth to a boil with saffron threads and place the Alba quill directly on top of the rice.", "Cover tightly and turn heat to low. Let steam for 15 minutes; remove quill before fluffing."] },
+        { id: 8, title: "Alba Infused Coconut Water", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "500ml Raw Coconut Water"], instructions: ["Drop one pristine Alba quill directly into a bottle of chilled coconut water.", "Seal tight and place in the refrigerator overnight (8-12 hours).", "Enjoy a crisp, highly refreshing beverage packed with natural antioxidants."] },
+        { id: 9, title: "Crystal-Clear Cinnamon Martini", grade: "Alba", ingredients: ["2 oz Alba Cinnamon-Infused Vodka", "0.5 oz Dry Vermouth", "Ice", "1 Alba Quill for Garnish"], instructions: ["In a shaker filled with ice, combine your home-infused clear vodka and dry vermouth.", "Stir gently (do not shake) to keep the liquid transparent.", "Strain into a chilled martini glass and garnish with a pristine Alba quill."] },
+        { id: 10, title: "Poached Salmon with Alba Citrus Glaze", grade: "Alba", ingredients: ["2 Ceyvista Alba Cinnamon Quills", "2 Salmon Fillets", "1 Cup Fresh Orange Juice", "1 tbsp Minced Ginger"], instructions: ["Simmer orange juice, ginger, and Alba quills in a shallow pan for 5 minutes.", "Place salmon fillets into the liquid, cover, and poach on low heat for 8-10 minutes.", "Remove salmon and crank up heat to reduce the remaining juice into a thick glaze."] },
+        { id: 11, title: "Luxury Alba Matcha Latte", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "1 tsp Ceremonial Matcha Powder", "1 Cup Oat Milk", "2 oz Hot Water"], instructions: ["Whisk matcha powder into hot water until frothy.", "Place an Alba quill inside your milk steaming pitcher and steam the oat milk thoroughly.", "Pour the beautifully scented, warm milk over the matcha base."] },
+        { id: 12, title: "Alba Rosewater Mocktail", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "4 muddled Cucumber Slices", "1 tsp Culinary Rosewater", "Sparkling Water"], instructions: ["Muddle cucumber slices at the bottom of a glass.", "Fill glass with ice, add rosewater, and top off completely with cold sparkling water.", "Insert an Alba quill to infuse delicate aroma layers into every single sip."] },
+        { id: 13, title: "White Chocolate Alba Ganache", grade: "Alba", ingredients: ["2 Ceyvista Alba Cinnamon Quills", "1 Cup Heavy Whipping Cream", "8 oz Premium White Chocolate Chips"], instructions: ["Heat heavy cream in a saucepan until it just begins to simmer; add Alba quills.", "Remove from heat, cover, and let steep for 15 minutes to trap the delicate essential oils.", "Remove quills, bring back to a warm temperature, and pour over white chocolate chips. Stir until completely smooth."] },
+        { id: 14, title: "Alba Mint Detox Tea", grade: "Alba", ingredients: ["1 Ceyvista Alba Cinnamon Quill", "Handful of Fresh Peppermint Leaves", "2 Cups Hot Water"], instructions: ["Place fresh mint leaves and one Alba quill in a small teapot.", "Pour boiling water over the mixture.", "Steep for 5 minutes. This creates an incredibly clean, digestive-friendly beverage."] },
+        { id: 15, title: "Premium Alba Maple Glaze", grade: "Alba", ingredients: ["2 Ceyvista Alba Cinnamon Quills", "1 Cup Pure Canadian Maple Syrup"], instructions: ["Pour pure maple syrup into a small saucepan and add Alba quills.", "Simmer on ultra-low heat for 12 minutes, ensuring it does not boil over.", "Let cool inside the pan. Drizzle over artisan pastries or morning waffles."] },
+
+        // C5 SPECIAL GRADE
+        { id: 16, title: "Artisan C5 Special Crème Brûlée", grade: "C5 Special", ingredients: ["2 Ceyvista C5 Special Cinnamon Quills", "2 Cups Heavy Cream", "5 Egg Yolks", "1/2 Cup White Sugar"], instructions: ["Steep C5 Special quills in hot heavy cream for 20 minutes, then remove.", "Whisk egg yolks and sugar together, then slowly temper in the warm cream.", "Pour into ramekins and bake in a water bath at 325°F for 35 minutes; chill and torch with sugar."] },
+        { id: 17, title: "Premium Chai Latte Concentrate", grade: "C5 Special", ingredients: ["2 Ceyvista C5 Special Quills", "4 bags Black Tea", "1 tbsp Crushed Ginger", "4 Cardamom Pods", "4 Cups Water"], instructions: ["Boil water with C5 Special quills, ginger, and cardamom for 15 minutes.", "Turn off heat, add black tea bags, and steep for an additional 5 minutes.", "Strain into a glass jar. Mix 50/50 with milk for an incredibly rich chai."] },
+        { id: 18, title: "Elegant Cinnamon Pots de Crème", grade: "C5 Special", ingredients: ["2 C5 Special Cinnamon Quills", "6 oz High-Quality Dark Chocolate", "1.5 Cups Heavy Cream", "4 Egg Yolks"], instructions: ["Simmer cream with C5 Special quills to draw out the robust oils; remove quills.", "Pour hot cream over chopped dark chocolate and whisk until smooth.", "Whisk in egg yolks, strain into small cups, and bake gently in a water bath until set."] },
+        { id: 19, title: "C5 Special Infused Fig Jam", grade: "C5 Special", ingredients: ["2 Ceyvista C5 Special Quills", "1 lb Fresh Figs (Chopped)", "1 Cup Sugar", "2 tbsp Lemon Juice"], instructions: ["Combine chopped figs, sugar, lemon juice, and C5 Special quills in a heavy saucepan.", "Bring to a boil, then reduce heat to low and simmer for 40 minutes until thick.", "Discard quills before jarring. Perfect for gourmet cheese boards."] },
+        { id: 20, title: "Luxury Bread Pudding Sauce", grade: "C5 Special", ingredients: ["1 Ceyvista C5 Special Quill", "1/2 Cup Butter", "1 Cup Heavy Cream", "1 Cup Brown Sugar"], instructions: ["Melt butter in a saucepan over medium heat.", "Add brown sugar, heavy cream, and the C5 Special quill.", "Simmer gently for 8 minutes while stirring constantly until a thick caramel forms."] },
+        { id: 21, title: "Spiced Red Wine Poached Figs", grade: "C5 Special", ingredients: ["2 C5 Special Quills", "1 Bottle Bold Red Wine", "1/2 Cup Honey", "12 Fresh Figs"], instructions: ["Bring red wine, honey, and C5 Special quills to a simmer in a medium pot.", "Add fresh figs and simmer gently for 20 minutes until they are beautifully tender.", "Remove figs and boil down the remaining wine into a glossy syrup."] },
+        { id: 22, title: "C5 Special Almond Milk Latte", grade: "C5 Special", ingredients: ["1 C5 Special Cinnamon Quill", "2 Cups Unsweetened Almond Milk", "1 Espresso Shot", "1 tsp Maple Syrup"], instructions: ["Simmer almond milk and the C5 Special quill in a small pot for 5 minutes.", "Froth the infused milk using a hand frother.", "Pour over a fresh shot of espresso and sweeten with maple syrup."] },
+        { id: 23, title: "Royal Honey-Cinnamon Glazed Carrots", grade: "C5 Special", ingredients: ["2 C5 Special Cinnamon Quills", "1 lb Heirloom Carrots", "3 tbsp Honey", "2 tbsp Butter"], instructions: ["Melt butter and honey in a pan with C5 Special quills.", "Add cleaned heirloom carrots and toss to coat thoroughly.", "Cover and cook on medium-low heat for 15 minutes until carrots are tender and glazed."] },
+        { id: 24, title: "Slow-Simmered Berry Compote", grade: "C5 Special", ingredients: ["1 C5 Special Cinnamon Quill", "2 Cups Mixed Berries", "1 tbsp Lemon Zest", "2 tbsp Honey"], instructions: ["Combine mixed berries, lemon zest, honey, and the C5 Special quill in a pot.", "Simmer over medium-low heat for 15 minutes until the berries break down naturally.", "Let cool slightly before serving over vanilla ice cream or waffles."] },
+        { id: 25, title: "C5 Special Panna Cotta", grade: "C5 Special", ingredients: ["2 C5 Special Quills", "2 Cups Heavy Cream", "1/4 Cup Sugar", "1 pack Powdered Gelatin"], instructions: ["Bloom gelatin in 2 tbsp water.", "Heat cream and sugar with C5 Special quills until hot; remove from heat and stir in gelatin.", "Strain into molds and refrigerate for 4 hours until beautifully set."] },
+        { id: 26, title: "Golden Turmeric C5 Special Milk", grade: "C5 Special", ingredients: ["1 C5 Special Quill", "1 tsp Turmeric Powder", "2 Cups Coconut Milk", "Pinch of Black Pepper"], instructions: ["Combine coconut milk, turmeric, black pepper, and the C5 Special quill in a saucepan.", "Bring to a gentle simmer for 8 minutes.", "Pour into a mug and enjoy as a comforting, anti-inflammatory bedtime ritual."] },
+        { id: 27, title: "Cinnamon Infused Olive Oil", grade: "C5 Special", ingredients: ["2 Ceyvista C5 Special Quills", "2 Cups Premium Extra Virgin Olive Oil"], instructions: ["Place C5 Special quills inside a clean glass bottle.", "Pour olive oil over the quills until they are fully submerged.", "Seal tight and store in a dark place for 2 weeks to create an incredible bread-dipping oil."] },
+        { id: 28, title: "Luxury Orange Blossom & Cinnamon Sorbet", grade: "C5 Special", ingredients: ["2 C5 Special Quills", "2 Cups Water", "1 Cup Sugar", "1 tbsp Orange Blossom Water", "2 tbsp Lemon Juice"], instructions: ["Boil water and sugar with C5 Special quills to create a rich simple syrup; let cool completely.", "Remove quills and stir in orange blossom water and fresh lemon juice.", "Pour into an ice cream maker and churn according to standard manufacturer directions."] },
+        { id: 29, title: "Slow-Cooked C5 Special Applesauce", grade: "C5 Special", ingredients: ["2 C5 Special Quills", "6 Large Apples (Peeled & Chopped)", "1/2 Cup Water"], instructions: ["Place chopped apples, water, and C5 Special quills into a heavy saucepan.", "Cover and cook on low heat for 30 minutes until apples are completely soft.", "Remove quills and mash with a fork for an incredible, naturally sweet snack."] },
+        { id: 30, title: "C5 Special Caramel Sauce", grade: "C5 Special", ingredients: ["2 C5 Special Cinnamon Quills", "1 Cup White Sugar", "6 tbsp Butter", "1/2 Cup Heavy Cream"], instructions: ["Melt sugar in a saucepan until it turns into an amber liquid.", "Carefully stir in butter and heavy cream along with the C5 Special quills.", "Simmer on low for 3 minutes, then let cool completely so the caramel fully absorbs the spice oils."] },
+
+        // C5 GRADE
+        { id: 31, title: "Authentic Sri Lankan Chicken Curry", grade: "C5", ingredients: ["1 2-inch piece of Ceyvista C5 Quill", "1 lb Chicken pieces", "1 Onion (Chopped)", "2 tbsp Curry Powder", "10 Curry Leaves", "1 Cup Coconut Milk"], instructions: ["Heat oil in a pan; add chopped onions, curry leaves, and the C5 quill piece to temper.", "Add chicken and curry powder, stirring to brown the meat.", "Pour in coconut milk, cover, and simmer for 25 minutes until chicken is perfectly tender."] },
+        { id: 32, title: "Cozy Autumn Apple Cider", grade: "C5", ingredients: ["2 Ceyvista C5 Cinnamon Quills", "1 Litre Pure Apple Cider", "1 Orange (Sliced)", "4 Whole Cloves"], instructions: ["Combine apple cider, orange slices, cloves, and C5 quills in a large pot.", "Bring to a boil, then reduce heat to low.", "Simmer uncovered for 20 minutes. Serve hot in mugs for a classic treat."] },
+        { id: 33, title: "Classic Cinnamon Hot Chocolate", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "2 Cups Whole Milk", "4 oz Chopped Dark Chocolate"], instructions: ["Heat whole milk and the C5 cinnamon quill in a saucepan until steaming.", "Whisk in chopped dark chocolate until completely melted and smooth.", "Pour into mugs and use the C5 quill as an aromatic stir stick."] },
+        { id: 34, title: "Spiced Cranberry Relish", grade: "C5", ingredients: ["2 Ceyvista C5 Quills", "1 bag Fresh Cranberries", "1 Cup Orange Juice", "1 Cup Sugar"], instructions: ["Combine cranberries, orange juice, sugar, and C5 quills in a saucepan.", "Bring to a boil, then reduce heat to medium-low.", "Simmer for 12 minutes until cranberries pop and a beautiful thick sauce forms."] },
+        { id: 35, title: "Fragrant Beef Bourguignon", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "2 lbs Beef Stew Meat", "1 Bottle Red Wine", "Mushrooms & Carrots"], instructions: ["Sear beef in a heavy dutch oven; add vegetables.", "Pour in red wine and drop in one C5 cinnamon quill.", "Cover and braise at 325°F for 2.5 hours. The true cinnamon cuts the richness beautifully."] },
+        { id: 36, title: "Everyday Cinnamon Oatmeal", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "1/2 Cup Rolled Oats", "1 Cup Water or Milk"], instructions: ["Combine oats, liquid, and the C5 quill in a small saucepan.", "Bring to a boil, then reduce heat to low and cook for 5 minutes.", "Remove the quill before eating. Gives a perfect, naturally sweet flavor without added sugar."] },
+        { id: 37, title: "Slow-Cooker Moroccan Lamb Tagine", grade: "C5", ingredients: ["2 Ceyvista C5 Cinnamon Quills", "2 lbs Lamb Shoulder (Cubed)", "1 Onion", "1 Cup Dried Apricots", "1 Can Chickpeas"], instructions: ["Place lamb, chopped onion, apricots, drained chickpeas, and C5 quills into a slow cooker.", "Add 1 cup of vegetable broth and a dash of cumin.", "Cook on low for 7-8 hours until the lamb is incredibly tender."] },
+        { id: 38, title: "C5 Infused Quinoa Salad", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "1 Cup Quinoa", "2 Cups Water", "Mixed Chopped Vegetables"], instructions: ["Rinse quinoa thoroughly.", "Boil quinoa in 2 cups of water with the C5 quill dropped directly into the pot.", "Once cooked, discard the quill, let quinoa cool, and toss with fresh vegetables and vinaigrette."] },
+        { id: 39, title: "Sweet Cinnamon Sweet Potato Mash", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "3 Large Sweet Potatoes (Peeled)", "2 tbsp Butter"], instructions: ["Cut sweet potatoes into chunks and place in a pot with water and the C5 quill.", "Boil for 15 minutes until tender.", "Drain water, remove the cinnamon quill, add butter, and mash until completely smooth."] },
+        { id: 40, title: "Old Fashioned Rice Pudding", grade: "C5", ingredients: ["2 Ceyvista C5 Cinnamon Quills", "1/2 Cup Arborio Rice", "4 Cups Whole Milk", "1/3 Cup Sugar"], instructions: ["Combine milk, rice, sugar, and C5 quills in a heavy saucepan.", "Bring to a gentle boil, then turn heat down to ultra-low.", "Simmer uncovered for 45 minutes, stirring frequently, until rich and thick."] },
+        { id: 41, title: "Cinnamon Glazed Pork Chops", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "4 Pork Chops", "1/2 Cup Apple Juice", "1 tbsp Dijon Mustard"], instructions: ["Sear pork chops in a hot skillet until golden brown; remove chops.", "Add apple juice, mustard, and the C5 quill to the pan to deglaze.", "Simmer for 3 minutes, return pork chops to the pan, and coat with the reduction."] },
+        { id: 42, title: "C5 Spiced Tomato Chutney", grade: "C5", ingredients: ["2 C5 Cinnamon Quills", "4 Large Tomatoes (Chopped)", "1/2 Cup Apple Cider Vinegar", "1/2 Cup Brown Sugar"], instructions: ["Combine chopped tomatoes, vinegar, brown sugar, and C5 quills in a saucepan.", "Bring to a boil, then lower heat to a gentle simmer.", "Cook for 45 minutes until the mixture reaches a thick, jam-like consistency."] },
+        { id: 43, title: "Cozy Vanilla-Cinnamon Rooibos Tea", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "1 bag Rooibos Tea", "1 Cup Boiling Water", "Splash of Milk"], instructions: ["Place the rooibos tea bag and C5 quill into a mug.", "Pour boiling water over them and let steep for 6 minutes.", "Remove the tea bag, add a splash of milk, and enjoy a deeply comforting evening drink."] },
+        { id: 44, title: "Cinnamon-Poached Apricots", grade: "C5", ingredients: ["1 C5 Cinnamon Quill", "2 Cups Dried Apricots", "1.5 Cups Water", "2 tbsp Honey"], instructions: ["Combine water, honey, and the C5 quill in a saucepan; bring to a simmer.", "Add dried apricots and simmer gently for 15 minutes until plump.", "Serve warm over Greek yogurt or vanilla bean ice cream."] },
+        { id: 45, title: "Fragrant Lentil Soup (Dal)", grade: "C5", ingredients: ["1 Ceyvista C5 Cinnamon Quill", "1 Cup Red Lentils", "3 Cups Water", "1 tsp Turmeric"], instructions: ["Rinse lentils and place in a pot with water, turmeric, and the C5 quill.", "Bring to a boil, then simmer on medium-low for 20 minutes until lentils are soft.", "Remove the cinnamon quill before tempering with fried garlic and cumin oil."] },
+
+        // C4 GRADE
+        { id: 46, title: "Robust Texas-Style Cinnamon Chili", grade: "C4", ingredients: ["1 Thick Ceyvista C4 Cinnamon Quill", "1 lb Ground Beef", "1 Can Kidney Beans", "1 Can Crushed Tomatoes", "2 tbsp Chili Powder"], instructions: ["Brown ground beef in a large pot; drain excess fat.", "Add crushed tomatoes, beans, chili powder, and the thick C4 cinnamon quill.", "Simmer on low for 45 minutes to let the bold cinnamon oils marry with the spicy chili broth."] },
+        { id: 47, title: "Roasted Butternut Squash Soup", grade: "C4", ingredients: ["1 Ceyvista C4 Cinnamon Quill", "1 Butternut Squash (Roasted)", "3 Cups Vegetable Broth", "1 Onion (Chopped)"], instructions: ["Sauté onions in a pot; add vegetable broth and the robust C4 cinnamon quill.", "Simmer for 10 minutes, then remove the quill.", "Add the roasted butternut squash flesh and blend until completely smooth and creamy."] },
+        { id: 48, title: "C4 Spiced Mulled Wine", grade: "C4", ingredients: ["2 Thick Ceyvista C4 Cinnamon Quills", "1 Bottle Red Wine", "1 Orange (Sliced)", "2 Star Anise"], instructions: ["Pour the bottle of red wine into a slow cooker or pot.", "Add orange slices, star anise, and robust C4 cinnamon quills.", "Warm on low heat for 30 minutes (do not boil) for a bold holiday market drink."] },
+        { id: 49, title: "Jamaican Jerk Chicken Marinade", grade: "C4", ingredients: ["1 Crushed Ceyvista C4 Quill", "3 Scallions", "1 Scotch Bonnet Pepper", "1 tsp Allspice", "2 tbsp Soy Sauce"], instructions: ["Break up your robust C4 cinnamon quill into small pieces.", "Place all ingredients into a food processor and blend into a thick paste.", "Rub over chicken pieces and marinate for at least 4 hours before grilling."] },
+        { id: 50, title: "Bold Cinnamon-Braised Pork Belly", grade: "C4", ingredients: ["2 Robust Ceyvista C4 Quills", "1.5 lbs Pork Belly", "1/2 Cup Soy Sauce", "2 tbsp Brown Sugar", "3 cloves Garlic"], instructions: ["Sear pork belly chunks in a heavy pot until crispy; remove excess fat.", "Add soy sauce, brown sugar, garlic, and robust C4 quills.", "Add water to partially submerge meat, cover, and simmer on low for 1.5 hours."] },
+        { id: 51, title: "Spicy Cinnamon Candied Pecans", grade: "C4", ingredients: ["1 Heavily Crushed C4 Quill", "2 Cups Pecan Halves", "1 Egg White", "1/2 Cup Sugar", "1/4 tsp Cayenne Pepper"], instructions: ["Whisk egg white until frothy; toss pecans to coat completely.", "Mix sugar, cayenne, and pieces of the C4 quill together; toss with pecans.", "Spread on a baking sheet and bake at 300°F for 30 minutes, tossing halfway through."] },
+        { id: 52, title: "Hearty Lentil & Vegetable Stew", grade: "C4", ingredients: ["1 Ceyvista C4 Cinnamon Quill", "1 Cup Brown Lentils", "Chopped Carrots, Celery, Potatoes", "4 Cups Vegetable Broth"], instructions: ["Combine lentils, chopped vegetables, broth, and the C4 quill in a large pot.", "Bring to a boil, then reduce heat to low.", "Cover and simmer for 40 minutes until lentils are soft and the stew is thick and fragrant."] },
+        { id: 53, title: "C4 Cinnamon Barbecue Sauce", grade: "C4", ingredients: ["1 Ceyvista C4 Cinnamon Quill", "2 Cups Ketchup", "1/4 Cup Molasses", "2 tbsp Apple Cider Vinegar", "1 tbsp Smoked Paprika"], instructions: ["Combine all ingredients in a saucepan, dropping in the C4 cinnamon quill.", "Bring to a low simmer over medium heat.", "Cook for 20 minutes while stirring occasionally. Remove quill before using on grilled ribs."] },
+        { id: 54, title: "Savory Cinnamon Roasted Pumpkin", grade: "C4", ingredients: ["1 Finely Crushed C4 Cinnamon Quill", "1 Small Pumpkin (Wedges)", "3 tbsp Olive Oil", "Sea Salt"], instructions: ["Cut pumpkin into wedges and arrange on a baking sheet.", "Drizzle with olive oil and sprinkle with sea salt and pieces of the C4 quill.", "Roast at 400°F for 30 minutes until tender and caramelized."] },
+        { id: 55, title: "Bold Spiced Pickled Onions", grade: "C4", ingredients: ["1 Ceyvista C4 Cinnamon Quill", "1 Large Red Onion (Sliced)", "1 Cup White Vinegar", "1 tbsp Sugar"], instructions: ["Place thinly sliced red onions into a clean glass jar.", "Boil vinegar and sugar with the robust C4 cinnamon quill.", "Pour hot liquid over the onions, ensuring the quill goes into the jar; cool and refrigerate."] },
+        { id: 56, title: "Braised Short Ribs in Rich Gravy", grade: "C4", ingredients: ["1 Robust C4 Cinnamon Quill", "4 Beef Short Ribs", "2 Cups Beef Broth", "1 Cup Red Wine"], instructions: ["Sear short ribs in a hot pan; transfer to a slow cooker.", "Add beef broth, red wine, and the bold C4 cinnamon quill.", "Cook on low for 8 hours until meat falls off the bone; strain liquid for an incredible gravy."] },
+        { id: 57, title: "C4 Spiced Coffee Beans", grade: "C4", ingredients: ["1 Robust Ceyvista C4 Quill", "1 lb Whole Coffee Beans"], instructions: ["Place one thick C4 cinnamon quill directly inside your bag of whole coffee beans.", "Seal tightly and let rest for 5-7 days.", "Grind beans as usual to enjoy an naturally spiced coffee with no artificial flavorings."] },
+        { id: 58, title: "Indian-Style Biryani", grade: "C4", ingredients: ["1 Prominent C4 Cinnamon Quill", "2 Cups Basmati Rice", "1 lb Marinated Chicken", "Fried Onions & Mint"], instructions: ["Cook marinated chicken in a heavy pot until done.", "Layer partially boiled basmati rice over the chicken, dropping the C4 quill in the center.", "Cover tightly and seal edges with foil; steam on low heat for 20 minutes."] },
+        { id: 59, title: "Bold Cinnamon Roasted Chickpeas", grade: "C4", ingredients: ["1 Finely Crushed C4 Quill", "1 Can Chickpeas (Drained & Dried)", "2 tbsp Olive Oil", "1/2 tsp Salt"], instructions: ["Toss completely dry chickpeas in olive oil, salt, and crushed C4 quill pieces.", "Spread evenly across a baking sheet.", "Bake at 400°F for 25 minutes until ultra-crispy; eat as a healthy snack."] },
+        { id: 60, title: "Smoky Cinnamon-Rubbed Ribs", grade: "C4", ingredients: ["1 Highly Crushed C4 Quill", "1 Rack Pork Ribs", "1/4 Cup Brown Sugar", "1 tbsp Smoked Sea Salt", "1 tsp Garlic Powder"], instructions: ["Grind the crushed C4 quill pieces down using a mortar and pestle.", "Mix with brown sugar, smoked salt, and garlic powder to form a dry rub.", "Massage onto ribs and roast slowly at 275°F for 3 hours wrapped in foil."] },
+
+        // QUILLINGS
+        { id: 61, title: "Custom Ceyvista Loose Tea Blend", grade: "Quillings", ingredients: ["1 tbsp Ceyvista Cinnamon Quillings", "2 tbsp Loose-Leaf Black Tea"], instructions: ["Mix loose black tea leaves and cinnamon Quillings together.", "Store in an airtight container.", "To brew, use 1 teaspoon of the blend per mug of boiling water, steep for 4 minutes, and strain."] },
+        { id: 62, title: "Quick-Infused Cold Brew Coffee", grade: "Quillings", ingredients: ["1 tbsp Ceyvista Cinnamon Quillings", "1 Cup Coarse Coffee Grounds", "4 Cups Cold Water"], instructions: ["Mix coffee grounds and cinnamon Quillings together.", "Pour cold water over the mixture in a large jar and stir gently.", "Steep in the fridge for 16 hours, then strain through a coffee filter for a smooth spiced cold brew."] },
+        { id: 63, title: "Homemade Pickling Spice Mix", grade: "Quillings", ingredients: ["2 tbsp Ceyvista Quillings", "1 tbsp Mustard Seeds", "1 tbsp Dill Seeds", "2 Bay Leaves"], instructions: ["Mix all spices together in a small bowl.", "Add directly to vinegar and water solutions when pickling cucumbers or garden carrots.", "Provides an authentic, warm background flavor note to pickles."] },
+        { id: 64, title: "Aromatic Stove-Top Potpourri", grade: "Quillings", ingredients: ["3 tbsp Ceyvista Quillings", "1 Orange Peel", "2 Apple Slices", "3 Cups Water"], instructions: ["Combine all ingredients in a small saucepan on the stove.", "Bring to a boil, then turn down heat to ultra-low.", "Let simmer uncovered for hours to fill your entire home with a warm, welcoming scent."] },
+        { id: 65, title: "Cinnamon Sachet for Poaching Rice", grade: "Quillings", ingredients: ["1 tbsp Ceyvista Quillings", "1 Cup Jasmine Rice", "Cheesecloth or Spice Bag"], instructions: ["Place cinnamon Quillings into a small cheesecloth square and tie tightly.", "Drop the sachet directly into your rice cooker or pot with rice and water.", "Cook normally; discard sachet before serving for beautifully aromatic rice."] },
+        { id: 66, title: "Quick Multi-Grain Hot Cereal", grade: "Quillings", ingredients: ["1 tsp Ceyvista Quillings", "1/2 Cup Multi-Grain Flakes", "1 Cup Boiling Water"], instructions: ["Add multi-grain flakes and cinnamon Quillings directly to a bowl.", "Pour boiling water over top, cover with a plate, and let stand for 5 minutes.", "The small quilling pieces soften quickly and add immense flavor."] },
+        { id: 67, title: "Instant Spiced Steamed Milk", grade: "Quillings", ingredients: ["1 tbsp Ceyvista Cinnamon Quillings", "1.5 Cups Milk or Oat Milk"], instructions: ["Combine milk and cinnamon Quillings in a small saucepan.", "Heat until bubbles form around the edges; remove from heat.", "Cover and let steep for 3 minutes, then strain through a fine mesh sieve into a mug."] },
+        { id: 68, title: "Herb & Cinnamon Lamb Marinade", grade: "Quillings", ingredients: ["1 tbsp Quillings", "2 Fresh Rosemary Sprigs", "2 Cloves Garlic (Crushed)", "1/4 Cup Olive Oil"], instructions: ["Mix olive oil, crushed garlic, rosemary leaves, and cinnamon Quillings in a bowl.", "Place lamb chops into the marinade, ensuring pieces coat the meat.", "Marinate in the refrigerator for 2 hours before searing on a hot grill."] },
+        { id: 69, title: "Quick Berry Sauce for Pancakes", grade: "Quillings", ingredients: ["1 tbsp Ceyvista Quillings", "2 Cups Frozen Berries", "2 tbsp Water", "1 tbsp Sugar"], instructions: ["Simmer frozen berries, water, sugar, and Quillings in a saucepan for 10 minutes.", "The small quillings release flavors incredibly fast into the fruit juices.", "Strain through a sieve to remove berry seeds and cinnamon pieces for a smooth syrup."] },
+        { id: 70, title: "Cinnamon Infused Honey Jar", grade: "Quillings", ingredients: ["2 tbsp Ceyvista Quillings", "1 Jar Raw Liquid Honey"], instructions: ["Add cinnamon Quillings directly into your honey jar.", "Stir with a long spoon to distribute the pieces evenly.", "Let sit in a pantry for 2 weeks before using; strain if desired or leave for visual appeal."] },
+        { id: 71, title: "Comforting Bone Broth Booster", grade: "Quillings", ingredients: ["2 tbsp Ceyvista Quillings", "4 Cups Beef or Chicken Bone Broth", "1 slice Ginger"], instructions: ["Bring bone broth, ginger, and cinnamon Quillings to a simmer in a pot.", "Let simmer gently for 20 minutes to extract earthy oil notes.", "Strain into a mug and drink warm as a daily health ritual."] },
+        { id: 72, title: "Quick Spiced Apple Cider Vinegar", grade: "Quillings", ingredients: ["2 tbsp Quillings", "2 Cups Apple Cider Vinegar"], instructions: ["Drop cinnamon Quillings directly into a bottle of apple cider vinegar.", "Shake well and let infuse in a dark cupboard for 5 days.", "Use as an aromatic base for homemade salad dressings or marinades."] },
+        { id: 73, title: "Mulled Craft Beer", grade: "Quillings", ingredients: ["1 tbsp Quillings", "1 Can Dark Stout or Porter Beer", "1 strip Orange Peel"], instructions: ["Pour beer into a small saucepan; add orange peel and cinnamon Quillings.", "Warm very gently on low heat for 5 minutes (do not let boil).", "Strain into a mug for a deeply warming winter pub treat."] },
+        { id: 74, title: "Cinnamon Infused Vodka Base", grade: "Quillings", ingredients: ["3 tbsp Ceyvista Quillings", "750ml Bottle Standard Vodka"], instructions: ["Pour Quillings directly into a bottle of vodka.", "Cap tightly and shake once a day for 48 hours.", "Strain out the cinnamon pieces using a coffee filter; use the infused spirit for holiday cocktails."] },
+        { id: 75, title: "Steamed Couscous with Quillings", grade: "Quillings", ingredients: ["1 tbsp Quillings", "1 Cup Couscous", "1 Cup Water"], instructions: ["Bring water to a boil in a pot with cinnamon Quillings.", "Stir in couscous, remove from heat completely, and cover tightly with a lid.", "Let sit for 5 minutes; the quillings infuse the steam beautifully. Fluff and serve."] },
+
+        // GROUND CINNAMON
+        { id: 76, title: "Traditional Heritage Cinnamon Rolls", grade: "Ground", ingredients: ["2 tbsp Ceyvista Ground Cinnamon", "1 pack Yeast Dough", "1/2 Cup Butter", "1 Cup Brown Sugar"], instructions: ["Roll out your yeast dough into a large rectangle.", "Spread softened butter evenly across dough; sprinkle brown sugar and ground cinnamon generously.", "Roll up tightly, cut into rounds, bake at 350°F for 25 minutes, and frost."] },
+        { id: 77, title: "Ceyvista Signature Cinnamon Toast", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "2 Slices Brioche Bread", "2 tbsp Softened Butter", "1 tbsp Sugar"], instructions: ["Mix softened butter, sugar, and ground cinnamon together in a small bowl.", "Spread the mixture thickly and evenly across slices of brioche bread.", "Place under an oven broiler for 2-3 minutes until bubbly and deeply caramelized."] },
+        { id: 78, title: "Daily Antioxidant Smoothie", grade: "Ground", ingredients: ["1/2 tsp Ceyvista Ground Cinnamon", "1 Frozen Banana", "1 Cup Almond Milk", "1 scoop Protein Powder"], instructions: ["Place all ingredients into a high-speed blender.", "Blend on high for 45 seconds until completely smooth.", "Pour into a glass and dust the top with an extra pinch of ground cinnamon."] },
+        { id: 79, title: "Soft-Baked Cinnamon Snickerdoodles", grade: "Ground", ingredients: ["2 tsp Ceyvista Ground Cinnamon", "1/2 Cup Sugar (for rolling)", "Classic Sugar Cookie Dough Batter"], instructions: ["Combine sugar and ground cinnamon in a shallow bowl.", "Scoop cookie dough into balls and roll thoroughly in the cinnamon mixture.", "Place on a baking sheet and bake at 350°F for 10 minutes until edges are set but centers remain soft."] },
+        { id: 80, title: "Fluffy Cinnamon Pancakes", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "1 Cup Pancake Mix Batter"], instructions: ["Whisk ground cinnamon directly into the dry elements of your pancake mix.", "Add wet ingredients and stir gently until just combined.", "Pour batter onto a hot greased griddle and flip when bubbles pop on top."] },
+        { id: 81, title: "Healthy Cinnamon Yogurt Bowl", grade: "Ground", ingredients: ["1/2 tsp Ceyvista Ground Cinnamon", "1 Cup Plain Greek Yogurt", "Handful of Walnuts & Berries"], instructions: ["Add ground cinnamon directly into your bowl of Greek yogurt.", "Stir vigorously with a spoon until the cinnamon is completely integrated.", "Top with fresh berries and walnuts for a fast, healthy breakfast."] },
+        { id: 82, title: "Gourmet Cinnamon Granola", grade: "Ground", ingredients: ["2 tsp Ceyvista Ground Cinnamon", "2 Cups Rolled Oats", "1/4 Cup Coconut Oil (Melted)", "1/4 Cup Honey"], instructions: ["Toss rolled oats, melted coconut oil, honey, and ground cinnamon in a large bowl.", "Spread evenly across a rimmed baking sheet.", "Bake at 325°F for 20 minutes, stirring occasionally, until beautifully golden and crisp."] },
+        { id: 83, title: "Sweet Potato & Cinnamon Fries", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "2 Large Sweet Potatoes", "2 tbsp Olive Oil", "1/2 tsp Sea Salt"], instructions: ["Cut sweet potatoes into thin fry shapes.", "Toss with olive oil, sea salt, and ground cinnamon in a bowl.", "Arrange in a single layer in an air fryer basket and cook at 380°F for 15-18 minutes."] },
+        { id: 84, title: "Spiced Pumpkin Pie", grade: "Ground", ingredients: ["1.5 tsp Ceyvista Ground Cinnamon", "1 Can Pumpkin Puree", "1 Can Condensed Milk", "2 Eggs", "1 Pie Crust"], instructions: ["Whisk pumpkin puree, condensed milk, eggs, and ground cinnamon in a bowl.", "Pour the smooth batter directly into an unbaked pie crust.", "Bake at 425°F for 15 minutes, then reduce oven heat to 350°F and bake for 35 more minutes."] },
+        { id: 85, title: "Cinnamon Swirl Banana Bread", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "3 Ripe Bananas", "2 Cups Flour", "1/2 Cup Brown Sugar"], instructions: ["Make standard banana bread batter with mashed bananas, flour, and sugar.", "In a tiny bowl, mix an extra 1/4 cup sugar with your ground cinnamon.", "Layer batter in a loaf pan, swirling the cinnamon-sugar mix through it with a knife before baking."] },
+        { id: 86, title: "Warm Cinnamon & Almond Butter Toast", grade: "Ground", ingredients: ["1/4 tsp Ceyvista Ground Cinnamon", "1 Slice Whole Grain Bread", "2 tbsp Creamy Almond Butter"], instructions: ["Toast whole grain bread to your preferred crispness.", "Spread creamy almond butter evenly over the hot toast.", "Dust the top generously with ground cinnamon for a comforting snack."] },
+        { id: 87, title: "Moroccan Roasted Cauliflower", grade: "Ground", ingredients: ["1/2 tsp Ceyvista Ground Cinnamon", "1 Head of Cauliflower (Florets)", "1/2 tsp Cumin Powder", "3 tbsp Olive Oil"], instructions: ["Toss cauliflower florets with olive oil, cumin, ground cinnamon, and salt.", "Spread across a large baking sheet.", "Roast at 400°F for 25 minutes, tossing once, until edges are charred and tender."] },
+        { id: 88, title: "Velvet Cinnamon Hot Cocoa Powder", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "1 Cup Unsweetened Cocoa Powder", "1 Cup Powdered Sugar"], instructions: ["Sift cocoa powder, powdered sugar, and ground cinnamon together in a bowl.", "Whisk thoroughly to ensure complete distribution of the spice.", "Store in a jar. Mix 2 tablespoons with hot milk for an instant gourmet hot chocolate mix."] },
+        { id: 89, title: "Cinnamon Apple Crisp", grade: "Ground", ingredients: ["1.5 tsp Ceyvista Ground Cinnamon", "4 Apples (Sliced)", "1/2 Cup Rolled Oats", "1/2 Cup Flour", "1/3 Cup Butter"], instructions: ["Toss apple slices with 1/2 tsp cinnamon and place in a baking dish.", "Mix oats, flour, remaining cinnamon, and cold butter to form a crumbly topping.", "Scatter crumbs over apples and bake at 350°F for 30 minutes until bubbling."] },
+        { id: 90, title: "Decadent Cinnamon French Toast", grade: "Ground", ingredients: ["1 tsp Ceyvista Ground Cinnamon", "2 Eggs", "1/4 Cup Milk", "4 Slices Thick Bread"], instructions: ["Whisk eggs, milk, and ground cinnamon together in a wide, shallow bowl.", "Dip slices of bread into the egg mixture, coating both sides thoroughly.", "Cook on a hot, buttered griddle for 3 minutes per side until golden brown."] }
+    ];
+
+    let currentGrade = 'all';
+
+    function displayRecipes(filteredList) {
+        const listContainer = document.getElementById('recipeList');
+        listContainer.innerHTML = '';
+
+        if (filteredList.length === 0) {
+            listContainer.innerHTML = '<div class="no-results">No matches found for your true cinnamon search.</div>';
+            return;
+        }
+
+        filteredList.forEach(recipe => {
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+            card.onclick = () => openModal(recipe);
+            card.innerHTML = `
+                <div class="recipe-title">${recipe.id}. ${recipe.title}</div>
+                <div class="recipe-meta">
+                    <span class="recipe-tag">${recipe.grade}</span>
+                    <span class="click-hint">View Recipe ➔</span>
+                </div>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function setGrade(grade, buttonElement) {
+        currentGrade = grade;
+        
+        // Handle Button Styling
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        buttonElement.classList.add('active');
+        
+        filterRecipes();
+    }
+
+    function filterRecipes() {
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+        
+        const filtered = recipes.filter(recipe => {
+            const matchesGrade = (currentGrade === 'all' || recipe.grade === currentGrade);
+            const matchesSearch = recipe.title.toLowerCase().includes(searchInput);
+            return matchesGrade && matchesSearch;
+        });
+
+        displayRecipes(filtered);
+    }
+
+    // Modal Operations
+    function openModal(recipe) {
+        document.getElementById('modalTitle').innerText = recipe.title;
+        document.getElementById('modalGrade').innerText = recipe.grade + " Grade";
+        
+        // Populate Ingredients
+        const ingredientsContainer = document.getElementById('modalIngredients');
+        ingredientsContainer.innerHTML = '';
+        recipe.ingredients.forEach(ing => {
+            const li = document.createElement('li');
+            li.innerText = ing;
+            ingredientsContainer.appendChild(li);
+        });
+
+        // Populate Instructions
+        const instructionsContainer = document.getElementById('modalInstructions');
+        instructionsContainer.innerHTML = '';
+        recipe.instructions.forEach(step => {
+            const li = document.createElement('li');
+            li.innerText = step;
+            instructionsContainer.appendChild(li);
+        });
+
+        document.getElementById('recipeModal').style.display = 'flex';
+    }
+
+    function closeModal(event) {
+        // Close modal if exit button clicked or background clicked
+        if(!event || event.target === document.getElementById('recipeModal') || event.target.className === 'close-btn') {
+            document.getElementById('recipeModal').style.display = 'none';
+        }
+    }
+
+    // Initial App Load
+    displayRecipes(recipes);
+</script>
+
+</body>
+</html>
